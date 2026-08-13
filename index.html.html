@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUNJABTECH - E-Commerce Store</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            light: '#1e293b',
+                            accent: '#06b6d4',
+                            accentHover: '#0891b2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- FLOATING WHATSAPP BUTTON -->
+    <a href="https://wa.me/923184573135?text=Hello%20PUNJABTECH,%20I%20have%20an%20inquiry%20about%20a%20product." 
+       target="_blank" 
+       class="fixed bottom-6 right-6 z-50 bg-emerald-500 hover:bg-emerald-600 text-white p-4 rounded-full shadow-2xl flex items-center justify-center transition-transform hover:scale-110">
+        <i class="fa-brands fa-whatsapp text-3xl"></i>
+    </a>
+
+    <!-- NAVBAR -->
+    <nav class="bg-brand-dark border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center cursor-pointer" onclick="switchView('customer-catalog')">
+                    <i class="fa-solid fa-microchip text-brand-accent text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-wider text-white">PUNJAB<span class="text-brand-accent">TECH</span></span>
+                </div>
+
+                <!-- Navigation Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" id="search-input" onkeyup="renderProducts()" placeholder="Search laptops, phones, accessories..." class="w-full bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-brand-accent">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+                    </div>
+                </div>
+
+                <!-- View Switcher & Action Buttons -->
+                <div class="flex items-center space-x-4">
+                    <button onclick="switchView('customer-catalog')" class="text-slate-300 hover:text-brand-accent px-3 py-2 text-sm font-medium">Store</button>
+                    <button onclick="switchView('wishlist')" class="relative text-slate-300 hover:text-brand-accent p-2">
+                        <i class="fa-solid fa-heart text-lg"></i>
+                        <span id="wishlist-badge" class="absolute -top-1 -right-1 bg-rose-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="switchView('cart')" class="relative text-slate-300 hover:text-brand-accent p-2">
+                        <i class="fa-solid fa-cart-shopping text-lg"></i>
+                        <span id="cart-badge" class="absolute -top-1 -right-1 bg-brand-accent text-slate-900 font-bold text-xs rounded-full w-4 h-4 flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="switchView('orders-track')" class="text-slate-300 hover:text-brand-accent px-3 py-2 text-sm font-medium">My Orders</button>
+
+                    <!-- Admin Login / Portal Nav -->
+                    <button id="admin-nav-btn" onclick="openAdminModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-3 py-2 rounded-lg text-brand-accent font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-user-shield"></i> <span id="admin-btn-text">Admin Panel</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- VIEW: CUSTOMER CATALOG -->
+        <section id="view-customer-catalog" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-slate-800 via-brand-dark to-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+                <div class="space-y-3 max-w-xl">
+                    <span class="bg-brand-accent/10 text-brand-accent text-xs font-semibold px-3 py-1 rounded-full border border-brand-accent/20">Mega Tech Deals</span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">Next-Gen Electronics at PUNJABTECH</h1>
+                    <p class="text-slate-400 text-sm">Upgrade your workspace with high-performance laptops, accessories, and audio gear at exclusive discounted prices.</p>
+                </div>
+                <div class="flex gap-3">
+                    <select id="category-filter" onchange="renderProducts()" class="bg-slate-800 border border-slate-700 text-slate-300 text-sm rounded-lg px-4 py-2 focus:outline-none focus:border-brand-accent">
+                        <option value="All">All Categories</option>
+                        <option value="Laptops">Laptops</option>
+                        <option value="Smartphones">Smartphones</option>
+                        <option value="Audio">Audio</option>
+                        <option value="Accessories">Accessories</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Dynamically Rendered -->
+            </div>
+        </section>
+
+        <!-- VIEW: WISHLIST -->
+        <section id="view-wishlist" class="hidden space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-heart text-rose-500"></i> My Wishlist
+                </h2>
+                <button onclick="switchView('customer-catalog')" class="text-sm text-brand-accent hover:underline">Continue Shopping &rarr;</button>
+            </div>
+            <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Dynamically Rendered -->
+            </div>
+        </section>
+
+        <!-- VIEW: CART -->
+        <section id="view-cart" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-white border-b border-slate-800 pb-4 flex items-center gap-2">
+                <i class="fa-solid fa-cart-shopping text-brand-accent"></i> Shopping Cart
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Items Table -->
+                <div id="cart-items-list" class="lg:col-span-2 space-y-4">
+                    <!-- Dynamically Rendered -->
+                </div>
+                <!-- Summary & Customer Phone Checkout Form -->
+                <div class="bg-brand-dark border border-slate-800 p-6 rounded-xl space-y-4 h-fit">
+                    <h3 class="text-lg font-bold text-white border-b border-slate-800 pb-2">Order & Contact Info</h3>
+                    <form onsubmit="checkoutCart(event)" class="space-y-3">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-300 uppercase">Full Name *</label>
+                            <input type="text" id="cust-name" required placeholder="Enter your full name" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-300 uppercase">Phone Number (Required for Contact) *</label>
+                            <input type="tel" id="cust-phone" required placeholder="03XX-XXXXXXX" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-300 uppercase">Delivery Address *</label>
+                            <textarea id="cust-address" required rows="2" placeholder="Full delivery address" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent"></textarea>
+                        </div>
+                        
+                        <div class="border-t border-slate-800 pt-3 space-y-2">
+                            <div class="flex justify-between text-slate-400 text-sm">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal">Rs. 0</span>
+                            </div>
+                            <div class="flex justify-between text-slate-400 text-sm">
+                                <span>Discounts</span>
+                                <span id="cart-savings" class="text-emerald-400">-Rs. 0</span>
+                            </div>
+                            <div class="flex justify-between text-slate-400 text-sm">
+                                <span>Shipping</span>
+                                <span class="text-emerald-400">FREE</span>
+                            </div>
+                            <div class="flex justify-between text-white font-bold text-lg pt-2 border-t border-slate-800">
+                                <span>Grand Total</span>
+                                <span id="cart-total" class="text-brand-accent">Rs. 0</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-accent hover:bg-brand-accentHover text-slate-900 font-bold py-3 rounded-lg transition-all">
+                            Confirm Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: CUSTOMER ORDERS TRACKING -->
+        <section id="view-orders-track" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-white border-b border-slate-800 pb-4 flex items-center gap-2">
+                <i class="fa-solid fa-truck-fast text-brand-accent"></i> My Orders & Live Shipping Status
+            </h2>
+            <div id="customer-orders-list" class="space-y-4">
+                <!-- Dynamically Rendered -->
+            </div>
+        </section>
+
+        <!-- VIEW: ADMIN DASHBOARD -->
+        <section id="view-admin-dashboard" class="hidden space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-gauge text-brand-accent"></i> Admin Operations Dashboard
+                    </h2>
+                    <p class="text-slate-400 text-sm">Logged in as: <span class="text-brand-accent">mirzamarjan682@gmail.com</span></p>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="openProductModal()" class="bg-brand-accent hover:bg-brand-accentHover text-slate-900 font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add New Product
+                    </button>
+                    <button onclick="adminLogout()" class="bg-slate-800 hover:bg-slate-700 text-rose-400 border border-slate-700 px-4 py-2 rounded-lg text-sm font-semibold">
+                        Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Analytics Stat Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-brand-dark border border-slate-800 p-5 rounded-xl space-y-2">
+                    <p class="text-slate-400 text-xs font-semibold uppercase">Total Products</p>
+                    <p id="stat-products" class="text-2xl font-extrabold text-white">0</p>
+                </div>
+                <div class="bg-brand-dark border border-slate-800 p-5 rounded-xl space-y-2">
+                    <p class="text-slate-400 text-xs font-semibold uppercase">Total Orders Took Place</p>
+                    <p id="stat-orders" class="text-2xl font-extrabold text-brand-accent">0</p>
+                </div>
+                <div class="bg-brand-dark border border-slate-800 p-5 rounded-xl space-y-2">
+                    <p class="text-slate-400 text-xs font-semibold uppercase">Total Revenue Generated</p>
+                    <p id="stat-revenue" class="text-2xl font-extrabold text-emerald-400">Rs. 0</p>
+                </div>
+                <div class="bg-brand-dark border border-slate-800 p-5 rounded-xl space-y-2">
+                    <p class="text-slate-400 text-xs font-semibold uppercase">Active Discount Offers</p>
+                    <p id="stat-offers" class="text-2xl font-extrabold text-amber-400">0</p>
+                </div>
+            </div>
+
+            <!-- Product Management Table -->
+            <div class="bg-brand-dark border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+                <div class="p-4 border-b border-slate-800 flex justify-between items-center">
+                    <h3 class="font-bold text-white">Store Inventory CRUD Management</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-800 text-slate-400 uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Product</th>
+                                <th class="p-4">Category</th>
+                                <th class="p-4">Price</th>
+                                <th class="p-4">Discount</th>
+                                <th class="p-4">Stock</th>
+                                <th class="p-4 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-product-table-body" class="divide-y divide-slate-800">
+                            <!-- Dynamically Rendered -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Audit & Shipping Status Management Table -->
+            <div class="bg-brand-dark border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="font-bold text-white">Customer Orders & Live Shipping Updates</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-800 text-slate-400 uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Order ID</th>
+                                <th class="p-4">Customer Contact</th>
+                                <th class="p-4">Date</th>
+                                <th class="p-4">Total Amount</th>
+                                <th class="p-4">Update Shipping Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-table-body" class="divide-y divide-slate-800">
+                            <!-- Dynamically Rendered -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-dark border-t border-slate-800 mt-12 text-slate-400 text-sm">
+        <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="space-y-2">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-microchip text-brand-accent text-xl mr-2"></i>
+                    <span class="font-bold text-lg text-white">PUNJAB<span class="text-brand-accent">TECH</span></span>
+                </div>
+                <p class="text-xs">Your trusted store for genuine laptops, mobiles, audio, and high-tech accessories.</p>
+            </div>
+            <div class="space-y-2">
+                <h4 class="font-bold text-white uppercase text-xs">Contact & Location</h4>
+                <p class="text-xs"><i class="fa-solid fa-location-dot text-brand-accent mr-2"></i>Punjab Mobile Zone near Melad Chonk college road chishtian district bhawalnager</p>
+                <p class="text-xs"><i class="fa-solid fa-phone text-brand-accent mr-2"></i>0318-4573135</p>
+            </div>
+            <div class="space-y-2">
+                <h4 class="font-bold text-white uppercase text-xs">Privacy Policy</h4>
+                <p class="text-xs">We respect your privacy. All customer contact details and phone numbers are exclusively used for order verification, delivery support, and communication.</p>
+            </div>
+        </div>
+        <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+            &copy; 2026 PUNJABTECH. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="modal-admin-login" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-brand-dark border border-slate-700 w-full max-w-md rounded-xl p-6 space-y-6 shadow-2xl relative">
+            <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <div class="space-y-1 text-center">
+                <i class="fa-solid fa-shield-halved text-brand-accent text-3xl"></i>
+                <h3 class="text-xl font-bold text-white">PUNJABTECH Admin Portal</h3>
+                <p class="text-xs text-slate-400">Access panel using configured master credentials</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 uppercase">Username / Email</label>
+                    <input type="email" id="login-email" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-brand-accent">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 uppercase">Password</label>
+                    <input type="password" id="login-password" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-brand-accent">
+                </div>
+                <button type="submit" class="w-full bg-brand-accent hover:bg-brand-accentHover text-slate-900 font-bold py-2.5 rounded-lg text-sm transition-all">
+                    Login to Admin Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD/EDIT PRODUCT MODAL (ADMIN) -->
+    <div id="modal-product" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-brand-dark border border-slate-700 w-full max-w-lg rounded-xl p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 id="product-modal-title" class="text-lg font-bold text-white border-b border-slate-800 pb-2">Add New Product</h3>
+            <form onsubmit="handleSaveProduct(event)" class="space-y-4">
+                <input type="hidden" id="prod-id">
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 uppercase">Product Name</label>
+                    <input type="text" id="prod-title" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 uppercase">Category</label>
+                        <select id="prod-category" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                            <option value="Laptops">Laptops</option>
+                            <option value="Smartphones">Smartphones</option>
+                            <option value="Audio">Audio</option>
+                            <option value="Accessories">Accessories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 uppercase">Price (PKR)</label>
+                        <input type="number" step="1" id="prod-price" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 uppercase">Discount Offer (%)</label>
+                        <input type="number" id="prod-discount" min="0" max="99" value="0" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 uppercase">Stock Units</label>
+                        <input type="number" id="prod-stock" required min="0" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 uppercase">Image URL</label>
+                    <input type="url" id="prod-image" required placeholder="https://..." class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 uppercase">Description</label>
+                    <textarea id="prod-desc" rows="3" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-brand-accent"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-brand-accent hover:bg-brand-accentHover text-slate-900 font-bold py-2.5 rounded-lg text-sm transition-all">
+                    Save Changes To Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // INITIAL SEEDED DATA (CURRENCY IN PKR)
+        const initialProducts = [
+            { id: 101, title: 'ProBook Tech Laptop 15"', category: 'Laptops', price: 185000, discount: 10, stock: 12, image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500', desc: 'High speed performance laptop equipped with 16GB RAM and modern processor.' },
+            { id: 102, title: 'PUNJABTECH Wireless Earbuds', category: 'Audio', price: 8500, discount: 20, stock: 45, image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500', desc: 'Active noise cancelling wireless stereo earbuds with extended battery life.' },
+            { id: 103, title: 'Flagship Ultra Smartphone', category: 'Smartphones', price: 220000, discount: 5, stock: 8, image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500', desc: 'Stunning OLED display with professional quad-camera array.' },
+            { id: 104, title: 'Mechanical RGB Keyboard', category: 'Accessories', price: 12500, discount: 15, stock: 30, image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500', desc: 'Tactile mechanical switches with custom dynamic RGB illumination.' }
+        ];
+
+        // STATE MANAGEMENT (PERSISTED IN LOCALSTORAGE)
+        let state = {
+            products: JSON.parse(localStorage.getItem('pt_products')) || initialProducts,
+            cart: JSON.parse(localStorage.getItem('pt_cart')) || [],
+            wishlist: JSON.parse(localStorage.getItem('pt_wishlist')) || [],
+            orders: JSON.parse(localStorage.getItem('pt_orders')) || [],
+            isAdmin: JSON.parse(localStorage.getItem('pt_isAdmin')) || false,
+            currentView: 'customer-catalog'
+        };
+
+        function saveState() {
+            localStorage.setItem('pt_products', JSON.stringify(state.products));
+            localStorage.setItem('pt_cart', JSON.stringify(state.cart));
+            localStorage.setItem('pt_wishlist', JSON.stringify(state.wishlist));
+            localStorage.setItem('pt_orders', JSON.stringify(state.orders));
+            localStorage.setItem('pt_isAdmin', JSON.stringify(state.isAdmin));
+            updateBadges();
+        }
+
+        // VIEW NAVIGATION
+        function switchView(viewName) {
+            if (viewName === 'admin-dashboard' && !state.isAdmin) {
+                openAdminModal();
+                return;
+            }
+            state.currentView = viewName;
+            document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            if (viewName === 'customer-catalog') renderProducts();
+            if (viewName === 'wishlist') renderWishlist();
+            if (viewName === 'cart') renderCart();
+            if (viewName === 'orders-track') renderCustomerOrders();
+            if (viewName === 'admin-dashboard') renderAdminDashboard();
+        }
+
+        // TOAST NOTIFICATIONS
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-lg shadow-lg text-sm font-semibold flex items-center gap-2 text-white border transition-all ${
+                type === 'success' ? 'bg-emerald-600 border-emerald-500' : 
+                type === 'error' ? 'bg-rose-600 border-rose-500' : 'bg-slate-800 border-slate-700'
+            }`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // RENDER CUSTOMER CATALOG
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const category = document.getElementById('category-filter').value;
+            const search = document.getElementById('search-input').value.toLowerCase();
+
+            const filtered = state.products.filter(p => {
+                const matchesCat = category === 'All' || p.category === category;
+                const matchesSearch = p.title.toLowerCase().includes(search) || p.desc.toLowerCase().includes(search);
+                return matchesCat && matchesSearch;
+            });
+
+            grid.innerHTML = filtered.length ? filtered.map(p => {
+                const finalPrice = Math.round(p.price * (1 - p.discount / 100));
+                const isWish = state.wishlist.includes(p.id);
+                return `
+                    <div class="bg-brand-dark border border-slate-800 rounded-xl overflow-hidden flex flex-col justify-between group hover:border-slate-700 transition-all shadow-md">
+                        <div class="relative">
+                            <img src="${p.image}" alt="${p.title}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300">
+                            ${p.discount > 0 ? `<span class="absolute top-2 left-2 bg-amber-500 text-slate-900 font-extrabold text-xs px-2 py-1 rounded-md">${p.discount}% OFF</span>` : ''}
+                            <button onclick="toggleWishlist(${p.id})" class="absolute top-2 right-2 p-2 bg-slate-900/80 hover:bg-slate-900 text-${isWish ? 'rose-500' : 'slate-400'} rounded-full transition-colors">
+                                <i class="fa-solid fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-xs text-brand-accent font-medium">${p.category}</span>
+                                <h3 class="font-bold text-white text-base leading-snug">${p.title}</h3>
+                                <p class="text-slate-400 text-xs mt-1 line-clamp-2">${p.desc}</p>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-lg font-bold text-white">Rs. ${finalPrice.toLocaleString()}</span>
+                                    ${p.discount > 0 ? `<span class="text-xs text-slate-500 line-through">Rs. ${p.price.toLocaleString()}</span>` : ''}
+                                </div>
+                                <button onclick="addToCart(${p.id})" class="w-full bg-slate-800 hover:bg-brand-accent hover:text-slate-900 text-slate-200 border border-slate-700 font-bold py-2 rounded-lg text-xs transition-colors flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cart-plus"></i> Add To Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<p class="col-span-full text-slate-500 text-center py-12">No tech products matching criteria.</p>`;
+        }
+
+        // WISHLIST MANAGEMENT
+        function toggleWishlist(productId) {
+            const idx = state.wishlist.indexOf(productId);
+            if (idx > -1) {
+                state.wishlist.splice(idx, 1);
+                showToast('Removed from wishlist');
+            } else {
+                state.wishlist.push(productId);
+                showToast('Saved to wishlist!', 'success');
+            }
+            saveState();
+            if (state.currentView === 'wishlist') renderWishlist();
+            if (state.currentView === 'customer-catalog') renderProducts();
+        }
+
+        function renderWishlist() {
+            const grid = document.getElementById('wishlist-grid');
+            const wishItems = state.products.filter(p => state.wishlist.includes(p.id));
+            
+            grid.innerHTML = wishItems.length ? wishItems.map(p => `
+                <div class="bg-brand-dark border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                    <img src="${p.image}" class="h-32 w-full object-cover rounded-lg">
+                    <h4 class="font-bold text-white text-sm">${p.title}</h4>
+                    <button onclick="addToCart(${p.id}); toggleWishlist(${p.id});" class="w-full bg-brand-accent text-slate-900 font-bold py-1.5 rounded text-xs">
+                        Move to Cart
+                    </button>
+                </div>
+            `).join('') : `<p class="col-span-full text-slate-500 text-center py-12">Your wishlist is currently empty.</p>`;
+        }
+
+        // CART & CHECKOUT
+        function addToCart(productId) {
+            const existing = state.cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty++;
+            } else {
+                state.cart.push({ id: productId, qty: 1 });
+            }
+            saveState();
+            showToast('Added to cart!', 'success');
+        }
+
+        function updateCartQty(productId, delta) {
+            const item = state.cart.find(i => i.id === productId);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    state.cart = state.cart.filter(i => i.id !== productId);
+                }
+            }
+            saveState();
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-list');
+            let subtotal = 0;
+            let savings = 0;
+
+            if (!state.cart.length) {
+                container.innerHTML = `<p class="text-slate-500 text-center py-12">Your shopping cart is empty.</p>`;
+            } else {
+                container.innerHTML = state.cart.map(item => {
+                    const product = state.products.find(p => p.id === item.id);
+                    if (!product) return '';
+                    const originalPrice = product.price * item.qty;
+                    const finalPrice = Math.round(product.price * (1 - product.discount / 100)) * item.qty;
+                    subtotal += originalPrice;
+                    savings += (originalPrice - finalPrice);
+
+                    return `
+                        <div class="bg-brand-dark border border-slate-800 p-4 rounded-xl flex items-center justify-between gap-4">
+                            <img src="${product.image}" class="w-16 h-16 object-cover rounded-lg">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-white text-sm">${product.title}</h4>
+                                <p class="text-xs text-slate-400">Rs. ${Math.round(product.price * (1 - product.discount / 100)).toLocaleString()} each</p>
+                            </div>
+                            <div class="flex items-center gap-2 border border-slate-700 rounded-lg p-1">
+                                <button onclick="updateCartQty(${product.id}, -1)" class="px-2 text-slate-400 hover:text-white">-</button>
+                                <span class="text-xs font-bold px-1">${item.qty}</span>
+                                <button onclick="updateCartQty(${product.id}, 1)" class="px-2 text-slate-400 hover:text-white">+</button>
+                            </div>
+                            <span class="font-bold text-white text-sm">Rs. ${finalPrice.toLocaleString()}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const grandTotal = subtotal - savings;
+            document.getElementById('cart-subtotal').innerText = `Rs. ${subtotal.toLocaleString()}`;
+            document.getElementById('cart-savings').innerText = `-Rs. ${savings.toLocaleString()}`;
+            document.getElementById('cart-total').innerText = `Rs. ${grandTotal.toLocaleString()}`;
+        }
+
+        function checkoutCart(e) {
+            e.preventDefault();
+            if (!state.cart.length) return showToast('Your cart is empty', 'error');
+
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const address = document.getElementById('cust-address').value;
+
+            const total = state.cart.reduce((sum, i) => {
+                const p = state.products.find(prod => prod.id === i.id);
+                return sum + (p ? Math.round(p.price * (1 - p.discount/100)) * i.qty : 0);
+            }, 0);
+
+            const newOrder = {
+                id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+                customerName: name,
+                customerPhone: phone,
+                customerAddress: address,
+                date: new Date().toLocaleDateString(),
+                itemCount: state.cart.reduce((a, b) => a + b.qty, 0),
+                total: total,
+                shippingStatus: 'Processing Order'
+            };
+
+            state.orders.unshift(newOrder);
+            state.cart = [];
+            saveState();
+            showToast('Order confirmed! We will contact you shortly.', 'success');
+            switchView('orders-track');
+        }
+
+        // CUSTOMER ORDER TRACKING VIEW
+        function renderCustomerOrders() {
+            const container = document.getElementById('customer-orders-list');
+            if (!state.orders.length) {
+                container.innerHTML = `<p class="text-slate-500 text-center py-12">No recent orders placed.</p>`;
+                return;
+            }
+
+            container.innerHTML = state.orders.map(o => `
+                <div class="bg-brand-dark border border-slate-800 p-5 rounded-xl space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-3 gap-2">
+                        <div>
+                            <span class="font-mono text-brand-accent text-sm font-bold">${o.id}</span>
+                            <p class="text-xs text-slate-400">Date: ${o.date} | Phone: ${o.customerPhone}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">Shipping Status:</span>
+                            <span class="bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-bold px-3 py-1 rounded-full text-xs">
+                                <i class="fa-solid fa-truck-ramp-box mr-1"></i> ${o.shippingStatus}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-300">${o.itemCount} Items</span>
+                        <span class="font-bold text-white text-base">Rs. ${o.total.toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ADMIN PANEL FUNCTIONS
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+
+            if (email === 'mirzamarjan682@gmail.com' && pass === 'Mirza456#') {
+                state.isAdmin = true;
+                saveState();
+                closeAdminModal();
+                showToast('Welcome back Admin!', 'success');
+                switchView('admin-dashboard');
+            } else {
+                showToast('Invalid credentials!', 'error');
+            }
+        }
+
+        function adminLogout() {
+            state.isAdmin = false;
+            saveState();
+            switchView('customer-catalog');
+            showToast('Logged out of Admin Panel');
+        }
+
+        function updateShippingStatus(orderId, newStatus) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (order) {
+                order.shippingStatus = newStatus;
+                saveState();
+                showToast(`Shipping status updated for ${orderId}`, 'success');
+            }
+        }
+
+        function renderAdminDashboard() {
+            // Update Stat Cards
+            document.getElementById('stat-products').innerText = state.products.length;
+            document.getElementById('stat-orders').innerText = state.orders.length;
+            const rev = state.orders.reduce((sum, o) => sum + o.total, 0);
+            document.getElementById('stat-revenue').innerText = `Rs. ${rev.toLocaleString()}`;
+            const offers = state.products.filter(p => p.discount > 0).length;
+            document.getElementById('stat-offers').innerText = offers;
+
+            // Render Product Table
+            const tbody = document.getElementById('admin-product-table-body');
+            tbody.innerHTML = state.products.map(p => `
+                <tr>
+                    <td class="p-4 flex items-center gap-3">
+                        <img src="${p.image}" class="w-10 h-10 object-cover rounded">
+                        <span class="font-semibold text-white">${p.title}</span>
+                    </td>
+                    <td class="p-4">${p.category}</td>
+                    <td class="p-4">Rs. ${p.price.toLocaleString()}</td>
+                    <td class="p-4"><span class="bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded text-xs font-bold">${p.discount}% OFF</span></td>
+                    <td class="p-4">${p.stock} units</td>
+                    <td class="p-4 text-center space-x-2">
+                        <button onclick="editProduct(${p.id})" class="text-brand-accent hover:underline text-xs"><i class="fa-solid fa-pen"></i> Edit</button>
+                        <button onclick="deleteProduct(${p.id})" class="text-rose-400 hover:underline text-xs"><i class="fa-solid fa-trash"></i> Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Render Orders & Admin Shipping Controls Table
+            const obody = document.getElementById('admin-orders-table-body');
+            obody.innerHTML = state.orders.length ? state.orders.map(o => `
+                <tr>
+                    <td class="p-4 font-mono text-brand-accent">${o.id}</td>
+                    <td class="p-4">
+                        <div class="font-semibold text-white">${o.customerName}</div>
+                        <div class="text-xs text-brand-accent">${o.customerPhone}</div>
+                    </td>
+                    <td class="p-4">${o.date}</td>
+                    <td class="p-4 font-bold text-white">Rs. ${o.total.toLocaleString()}</td>
+                    <td class="p-4">
+                        <select onchange="updateShippingStatus('${o.id}', this.value)" class="bg-slate-800 border border-slate-700 text-xs text-brand-accent rounded p-1.5 focus:outline-none">
+                            <option value="Processing Order" ${o.shippingStatus === 'Processing Order' ? 'selected' : ''}>Processing Order</option>
+                            <option value="Dispatched / In Transit" ${o.shippingStatus === 'Dispatched / In Transit' ? 'selected' : ''}>Dispatched / In Transit</option>
+                            <option value="Out for Delivery" ${o.shippingStatus === 'Out for Delivery' ? 'selected' : ''}>Out for Delivery</option>
+                            <option value="Delivered" ${o.shippingStatus === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="5" class="p-4 text-center text-slate-500">No customer orders recorded yet.</td></tr>`;
+        }
+
+        // CRUD OPERATIONS (IN-DASHBOARD ONLY)
+        function openProductModal(editId = null) {
+            document.getElementById('modal-product').classList.remove('hidden');
+            if (editId) {
+                const p = state.products.find(prod => prod.id === editId);
+                document.getElementById('product-modal-title').innerText = "Edit Product Details";
+                document.getElementById('prod-id').value = p.id;
+                document.getElementById('prod-title').value = p.title;
+                document.getElementById('prod-category').value = p.category;
+                document.getElementById('prod-price').value = p.price;
+                document.getElementById('prod-discount').value = p.discount;
+                document.getElementById('prod-stock').value = p.stock;
+                document.getElementById('prod-image').value = p.image;
+                document.getElementById('prod-desc').value = p.desc;
+            } else {
+                document.getElementById('product-modal-title').innerText = "Add New Product";
+                document.getElementById('prod-id').value = "";
+                document.querySelector('#modal-product form').reset();
+            }
+        }
+
+        function closeProductModal() {
+            document.getElementById('modal-product').classList.add('hidden');
+        }
+
+        function handleSaveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('prod-id').value;
+            const productData = {
+                id: id ? parseInt(id) : Date.now(),
+                title: document.getElementById('prod-title').value,
+                category: document.getElementById('prod-category').value,
+                price: parseFloat(document.getElementById('prod-price').value),
+                discount: parseInt(document.getElementById('prod-discount').value) || 0,
+                stock: parseInt(document.getElementById('prod-stock').value),
+                image: document.getElementById('prod-image').value,
+                desc: document.getElementById('prod-desc').value
+            };
+
+            if (id) {
+                const index = state.products.findIndex(p => p.id === parseInt(id));
+                state.products[index] = productData;
+                showToast('Product updated successfully!', 'success');
+            } else {
+                state.products.push(productData);
+                showToast('New product added to store!', 'success');
+            }
+
+            saveState();
+            closeProductModal();
+            renderAdminDashboard();
+        }
+
+        function editProduct(id) {
+            openProductModal(id);
+        }
+
+        function deleteProduct(id) {
+            if (confirm("Are you sure you want to remove this product from the database?")) {
+                state.products = state.products.filter(p => p.id !== id);
+                saveState();
+                renderAdminDashboard();
+                showToast('Product deleted from database', 'error');
+            }
+        }
+
+        // UTILITY HELPERS
+        function updateBadges() {
+            document.getElementById('cart-badge').innerText = state.cart.reduce((a, b) => a + b.qty, 0);
+            document.getElementById('wishlist-badge').innerText = state.wishlist.length;
+            document.getElementById('admin-btn-text').innerText = state.isAdmin ? "Admin Dashboard" : "Admin Panel";
+        }
+
+        function openAdminModal() {
+            if (state.isAdmin) {
+                switchView('admin-dashboard');
+            } else {
+                document.getElementById('modal-admin-login').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('modal-admin-login').classList.add('hidden');
+        }
+
+        // APP INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            saveState();
+            switchView('customer-catalog');
+        });
+    </script>
+</body>
+</html>
